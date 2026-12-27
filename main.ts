@@ -15,9 +15,12 @@
 //   full capacity lambda ~ 3.7 points/unit, so low-density orders are
 //   passed and capacity is preserved; as orders run out lambda falls to 0.
 // - Endgame clearance: when capacity exceeds expected remaining demand
-//   (cap > 3*ordersLeft) the bid is shaved down in proportion to the
-//   surplus, and on the last order any valid bid is taken, so capacity
-//   is not stranded unused.
+//   (cap > 3*ordersLeft) the bid is shaved down gently (surplus/4) in
+//   proportion to the surplus, and on the last order any valid bid is
+//   taken, so capacity is not stranded unused. The gentler shave (was
+//   surplus/2) keeps more margin: in simulation it raised both win rate
+//   and average profit on two independent seed sets, because a deep shave
+//   mostly discounts orders that would have been won anyway.
 // - Passes only when no valid bid exists (ceiling <= 3*size or size > cap)
 //   or when the order's margin density is below the shadow price.
 // Pure function of the moment: no randomness, no clock, no state.
@@ -33,7 +36,7 @@ export function bid(order, size, ceiling, capacity, seat) {
   if (marginPerUnit < shadowPrice && ordersLeft > 1) return null;
   let shave = seat === 2 ? 1 : 0;
   const surplus = capacity - 3 * ordersLeft;
-  if (surplus > 0) shave += Math.floor(surplus / 2);
+  if (surplus > 0) shave += Math.floor(surplus / 4); // gentle clearance, see above
   return Math.max(cost + 1, ceiling - shave);
 }
 
