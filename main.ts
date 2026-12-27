@@ -1,4 +1,5 @@
 // Deterministic BotArena bidding strategy.
+// Pure function of state: no RNG, no clock, same input always same bid.
 //
 // How it chooses a bid (expected-value / capacity logic):
 // - Profit on a won order is bid - 3*size, and capacity (24) is far scarcer
